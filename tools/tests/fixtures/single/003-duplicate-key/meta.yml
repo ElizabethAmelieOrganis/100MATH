@@ -1,0 +1,11 @@
+# 故意写坏: status 写了两次。PyYAML 默认会静默取后一个, 这里必须报出来。
+id: 3
+slug: duplicate-key
+title: 同一个键写了两遍
+domain: thermodynamics
+methods: [ode]
+difficulty: 2
+status: planned
+created: 2026-11-28
+updated: 2026-11-28
+status: published

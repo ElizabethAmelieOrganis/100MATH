@@ -1,0 +1,10 @@
+# 故意写坏: 方括号没闭合, 解析器会在文件末尾报错。
+id: 2
+slug: yaml-syntax
+title: 方括号没有闭合
+domain: heat-transfer
+methods: [pde, finite-volume
+difficulty: 2
+status: planned
+created: 2026-11-28
+updated: 2026-11-28

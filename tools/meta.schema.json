@@ -1,0 +1,180 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "100MATH problem metadata",
+  "type": "object",
+  "properties": {
+    "id": {
+      "description": "题目编号 1-100, 必须与目录名前缀一致",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100
+    },
+    "slug": {
+      "description": "小写短横线标识, 必须与目录名后缀一致",
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "title": {
+      "description": "题目标题",
+      "type": "string",
+      "minLength": 1
+    },
+    "domain": {
+      "description": "学科归属",
+      "type": "string",
+      "enum": [
+        "heat-transfer",
+        "fluid-mechanics",
+        "thermodynamics",
+        "energy-systems",
+        "power-engineering",
+        "combustion",
+        "numerical-methods"
+      ]
+    },
+    "methods": {
+      "description": "所用数学 / 数值方法, 至少 1 项",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "analytical",
+          "lumped-parameter",
+          "ode",
+          "pde",
+          "similarity",
+          "perturbation",
+          "finite-difference",
+          "finite-volume",
+          "finite-element",
+          "spectral",
+          "boundary-element",
+          "stability-analysis",
+          "optimization",
+          "optimal-control",
+          "inverse-problem",
+          "uncertainty-quantification",
+          "sensitivity-analysis",
+          "monte-carlo",
+          "machine-learning",
+          "pinn",
+          "reduced-order-model",
+          "network-analysis"
+        ]
+      }
+    },
+    "difficulty": {
+      "description": "难度 1-5",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5
+    },
+    "status": {
+      "description": "进度状态",
+      "type": "string",
+      "enum": [
+        "planned",
+        "in-progress",
+        "review",
+        "published",
+        "archived"
+      ]
+    },
+    "created": {
+      "description": "建档日期 YYYY-MM-DD",
+      "type": "string",
+      "format": "date"
+    },
+    "updated": {
+      "description": "最近更新日期 YYYY-MM-DD",
+      "type": "string",
+      "format": "date"
+    },
+    "tags": {
+      "description": "自由关键词",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "prerequisites": {
+      "description": "前置题目编号",
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100
+      }
+    },
+    "software": {
+      "description": "所用软件 / 工具",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "python",
+          "julia",
+          "matlab",
+          "mathematica",
+          "c-cpp",
+          "fortran",
+          "openfoam",
+          "su2",
+          "fenics",
+          "ansys-fluent",
+          "comsol",
+          "cantera",
+          "coolprop",
+          "openmodelica"
+        ]
+      }
+    },
+    "validation": {
+      "description": "如何证明结果正确",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "analytical",
+          "numerical-benchmark",
+          "experimental",
+          "grid-convergence",
+          "code-verification",
+          "conservation",
+          "limiting-case",
+          "cross-method",
+          "statistical"
+        ]
+      }
+    },
+    "summary": {
+      "description": "一段话摘要 (status=published 时必填)",
+      "type": "string",
+      "minLength": 1
+    },
+    "references": {
+      "description": "文献 / 数据来源",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "note": {
+      "description": "备注, 例如存档原因",
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "required": [
+    "id",
+    "slug",
+    "title",
+    "domain",
+    "methods",
+    "difficulty",
+    "status",
+    "created",
+    "updated"
+  ],
+  "additionalProperties": false
+}

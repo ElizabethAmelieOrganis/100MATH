@@ -1,0 +1,10 @@
+# 故意写坏: 声称已发布, 但目录里什么都没有, 也没写 summary / validation。
+id: 4
+slug: published-empty
+title: 声称已发布但目录是空的
+domain: energy-systems
+methods: [optimization]
+difficulty: 3
+status: published
+created: 2026-10-01
+updated: 2026-11-01

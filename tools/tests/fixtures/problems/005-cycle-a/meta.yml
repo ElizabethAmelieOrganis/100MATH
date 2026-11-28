@@ -1,0 +1,11 @@
+# 故意写坏: 与 006 互相前置, 形成环。
+id: 5
+slug: cycle-a
+title: 循环依赖 A
+domain: thermodynamics
+methods: [ode]
+difficulty: 2
+status: planned
+created: 2026-11-01
+updated: 2026-11-01
+prerequisites: [6]

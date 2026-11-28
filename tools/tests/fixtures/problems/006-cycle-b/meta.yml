@@ -1,0 +1,11 @@
+# 故意写坏: 与 005 互相前置, 形成环。
+id: 6
+slug: cycle-b
+title: 循环依赖 B
+domain: thermodynamics
+methods: [ode]
+difficulty: 2
+status: planned
+created: 2026-11-01
+updated: 2026-11-01
+prerequisites: [5]

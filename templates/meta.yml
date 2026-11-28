@@ -1,0 +1,49 @@
+# yaml-language-server: $schema=../../tools/meta.schema.json
+#
+# ============================================================================
+# 100MATH 题目元数据模板
+# ============================================================================
+# 复制到一个新目录 problems/<三位编号>-<slug>/meta.yml, 改掉 id / slug / title
+# 几项即可, 其余保持默认; 可选字段用不到就整行删掉。
+#
+# 校验:      python tools/validate_meta.py --path problems/<三位编号>-<slug>
+# 字段含义:  tools/README.md, 或 tools/validate_meta.py 顶部第 1 节
+#
+# 关于第一行: 它让 VS Code 在你写这个文件时自动补全字段名、标红非法枚举值。
+# 路径是按"文件位于 problems/007-xxx/"算的; 若在 templates/ 原地打开会提示
+# 找不到 schema, 可以无视。
+#
+# ---- 先看几个 YAML 的坑, 这几个占新手错误的八成 ----
+#   1. 冒号后必须有空格:  "id: 7"  对,  "id:7"  会变成一个长字符串。
+#   2. 值里出现 ": " 或 " #" 时要用引号:  title: "对流换热: 综述"
+#   3. yes/no/on/off 不加引号会被当成布尔值, 要文字就写 "no"。
+#   4. 列表可以竖着写("- item"), 也可以写成一行 "[a, b]"。
+#   5. 日期写 2026-11-28, 不要加引号(加了会变字符串, 校验器会提醒)。
+# ============================================================================
+
+id: 7                              # 1-100, 必须等于目录名的三位前缀
+slug: pin-fin-natural-convection   # 必须等于目录名的后半段
+title: 针肋阵列的自然对流散热
+domain: heat-transfer              # 见 DOMAINS
+methods: [pde, finite-volume]      # 至少一项, 见 METHODS
+difficulty: 3                      # 1-5
+status: planned                    # planned | in-progress | review | published | archived
+created: 2026-11-28
+updated: 2026-11-28
+
+# ---------------------- 以下均可选, 用不到的删掉 ----------------------
+tags: [natural-convection, extended-surface]
+
+prerequisites: []                  # 前置题目编号, 例如 [3, 5]; 不能成环
+software: [python, openfoam]
+
+validation: [analytical, grid-convergence]   # 你是怎么知道算对了的; published 时必填
+
+summary: >-                        # published 时必填
+  一句话说清题目、方法和结论。
+  用 >- 可以在源码里折行, 解析后仍是连续的一段。
+
+references:
+  - "Incropera, Fundamentals of Heat and Mass Transfer, ch. 9"
+
+# note: 备注, 例如归档原因

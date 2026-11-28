@@ -1,0 +1,11 @@
+# 故意写坏: 未知键 + 枚举拼错 + 类型不符 + 缺必填字段。
+id: 2
+slug: bad-shape
+title: 故意写错的样例
+domain: heat_transfer          # 错: 枚举应为 heat-transfer
+dificulty: 3                   # 错: 未知字段, 拼错了
+difficulty: "3"                # 错: 被引号包住, 会变成字符串
+methods: [pde]
+status: planned
+updated: 2026-11-28
+# 少写了 created

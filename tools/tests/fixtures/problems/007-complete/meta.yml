@@ -1,0 +1,14 @@
+# 正例: 一道真正做完的题, status=published 且产物齐全, 应当零错误。
+id: 7
+slug: complete
+title: 一道已经做完的题(校验器正例)
+domain: heat-transfer
+methods: [pde, finite-volume]
+difficulty: 3
+status: published
+created: 2026-09-01
+updated: 2026-11-20
+validation: [analytical, grid-convergence]
+summary: >-
+  用有限体积法求解二维稳态导热, 并与分离变量法的解析解对比,
+  最大相对误差 0.8%。

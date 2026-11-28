@@ -1,0 +1,11 @@
+# 故意写坏: slug 与目录名不一致 + 前置题不存在。
+id: 3
+slug: wrong-slug
+title: 目录名与 slug 对不上
+domain: fluid-mechanics
+methods: [finite-volume]
+difficulty: 4
+status: planned
+created: 2026-11-20
+updated: 2026-11-27
+prerequisites: [1, 99]

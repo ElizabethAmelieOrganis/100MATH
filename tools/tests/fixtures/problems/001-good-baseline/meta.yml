@@ -1,0 +1,10 @@
+# 完全合规的基线样例: 不应产生任何错误或警告。
+id: 1
+slug: good-baseline
+title: 一块大平壁的稳态导热(校验器基线样例)
+domain: heat-transfer
+methods: [analytical, ode]
+difficulty: 1
+status: planned
+created: 2026-11-28
+updated: 2026-11-28

@@ -1,0 +1,6 @@
+# 所有文本文件在仓库里统一用 LF, 不随各人的 core.autocrlf 变化
+* text=auto eol=lf
+
+# Windows 批处理必须保持 CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf

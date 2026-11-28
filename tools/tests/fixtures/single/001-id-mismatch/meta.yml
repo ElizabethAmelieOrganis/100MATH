@@ -1,0 +1,10 @@
+# 故意写坏: id 与目录前缀不一致 (单独跑用, 避免污染上面那组)
+id: 9
+slug: id-mismatch
+title: 编号与目录名对不上
+domain: power-engineering
+methods: [pde]
+difficulty: 3
+status: planned
+created: 2026-11-28
+updated: 2026-11-28
