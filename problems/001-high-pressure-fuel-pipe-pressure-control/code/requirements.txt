@@ -1,0 +1,4 @@
+# 本目录的代码只依赖 Python 标准库，无需安装任何第三方包。
+#
+# 依赖能被去掉是刻意的：xlsx 用自带的 xlsx_io.py 解析（zip + XML），
+# 不引入 openpyxl。原因见 xlsx_io.py 顶部。
