@@ -27,8 +27,7 @@ RHO_REF = 850.0     # kg/m³，即 0.850 mg/mm³
 
 
 def _load_table() -> tuple[list[float], list[float]]:
-    # 用自带的 xlsx_io 而不是 openpyxl：本机实测 openpyxl 会让后续长循环
-    # 出现内存破坏，详见 xlsx_io.py 顶部说明。
+    # 用自带的 xlsx_io 而不是 openpyxl：只为去掉依赖，见 xlsx_io.py 顶部说明。
     rows = read_sheet(E_FILE)
     pressure: list[float] = []
     modulus: list[float] = []
