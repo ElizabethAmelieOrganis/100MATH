@@ -1,0 +1,37 @@
+name: validate
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  meta:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 安装依赖
+        run: python -m pip install -r requirements-dev.txt
+
+      - name: 校验题库
+        run: python tools/validate_meta.py --strict
+
+      - name: 确认 JSON Schema 与规范同步
+        run: |
+          python tools/validate_meta.py --emit-schema tools/meta.schema.json > /dev/null
+          if ! git diff --exit-code -- tools/meta.schema.json; then
+            echo "::error::tools/meta.schema.json 与 validate_meta.py 里的规范不一致, 请本地重跑 --emit-schema 并提交"
+            exit 1
+          fi
+
+      - name: 自检(校验器必须能抓到故意写坏的样例)
+        run: |
+          if python tools/validate_meta.py --path tools/tests/fixtures/problems; then
+            echo "::error::校验器没能抓到 fixtures 里故意写坏的样例"
+            exit 1
+          fi
