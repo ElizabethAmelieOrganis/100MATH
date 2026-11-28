@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=../../tools/meta.schema.json
+id: 1
+slug: high-pressure-fuel-pipe-pressure-control
+title: 高压油管的压力控制
+domain: fluid-mechanics
+methods: [lumped-parameter, ode, optimization]
+difficulty: 4
+status: in-progress
+created: 2026-11-28
+updated: 2026-11-28
+tags: [fuel-injection, common-rail, compressible-flow, pressure-control]
+software: [python]
+prerequisites: []
+references:
+  - "2019 年高教社杯全国大学生数学建模竞赛 A 题「高压油管的压力控制」"
+  - "题目原文与附件: statement.pdf 与 data/raw/(哈希见 data/README.md)"
