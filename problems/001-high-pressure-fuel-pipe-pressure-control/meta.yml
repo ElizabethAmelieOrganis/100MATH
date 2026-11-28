@@ -10,6 +10,7 @@ created: 2026-11-28
 updated: 2026-11-28
 tags: [fuel-injection, common-rail, compressible-flow, pressure-control]
 software: [python]
+validation: [cross-method, conservation, limiting-case]
 prerequisites: []
 references:
   - "2019 年高教社杯全国大学生数学建模竞赛 A 题「高压油管的压力控制」"
