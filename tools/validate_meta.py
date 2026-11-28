@@ -910,10 +910,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.emit_schema:
         target = Path(args.emit_schema)
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(
-            json.dumps(build_json_schema(), ensure_ascii=False, indent=2) + "\n",
-            encoding="utf-8",
-        )
+        # newline="\n": 让 Windows 和 Linux 生成的文件字节完全一致, 便于 CI 比对
+        with target.open("w", encoding="utf-8", newline="\n") as handle:
+            handle.write(
+                json.dumps(build_json_schema(), ensure_ascii=False, indent=2) + "\n"
+            )
         print(f"已写出 JSON Schema: {target}")
         return 0
 

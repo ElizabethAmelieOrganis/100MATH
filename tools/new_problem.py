@@ -63,6 +63,12 @@ def _split_list(raw: str) -> list[str]:
     return [item.strip() for item in raw.split(",") if item.strip()]
 
 
+def _write(path: Path, text: str) -> None:
+    """统一用 LF 写入, 避免 Windows 上生成的文件与仓库的换行符规则不一致。"""
+    with path.open("w", encoding="utf-8", newline="\n") as handle:
+        handle.write(text)
+
+
 def _scan_existing(problems_dir: Path) -> tuple[dict[int, str], dict[str, str]]:
     """返回 (编号 -> 目录名, slug -> 目录名), 用于查重。"""
     by_id: dict[int, str] = {}
@@ -267,26 +273,22 @@ def main(argv: list[str] | None = None) -> int:
     # ---------------- 写入 ----------------
     target.mkdir(parents=True)
     try:
-        (target / "meta.yml").write_text(
+        _write(
+            target / "meta.yml",
             _render_meta(args.id, args.slug, title, args.domain, methods,
                          args.difficulty, args.status, prereqs, today),
-            encoding="utf-8",
         )
-        (target / "statement.md").write_text(
-            _render_statement(args.id, title), encoding="utf-8"
-        )
+        _write(target / "statement.md", _render_statement(args.id, title))
         for name in ("code", "results", "paper"):
             directory = target / name
             directory.mkdir()
-            (directory / ".gitkeep").write_text("", encoding="utf-8")
+            _write(directory / ".gitkeep", "")
         if args.data:
             for name in ("data/raw", "data/processed"):
                 directory = target / name
                 directory.mkdir(parents=True)
-                (directory / ".gitkeep").write_text("", encoding="utf-8")
-            (target / "data" / "README.md").write_text(
-                _render_data_readme(today), encoding="utf-8"
-            )
+                _write(directory / ".gitkeep", "")
+            _write(target / "data" / "README.md", _render_data_readme(today))
     except OSError as exc:
         sys.stderr.write(f"写入失败: {exc}\n")
         return 2
