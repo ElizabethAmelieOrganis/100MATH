@@ -1,0 +1,116 @@
+\section{问题二：凸轮柱塞泵}
+
+问题一把供油侧理想化为"恒压 160 MPa 的油箱 + 可控单向阀"。问题二换成真实的
+凸轮柱塞泵：供油不再可控，唯一可调的是转速 $\omega$。
+
+\subsection{柱塞运动学}
+
+附件 1 给出凸轮极径 $r(\theta)$。取径向从动件假设，柱塞升程与柱塞腔容积为
+\begin{equation}
+  z(\theta)=r(\theta)-r_{\min},\qquad
+  V_c(\theta)=V_{\text{res}}+A_{\text{pl}}\left(\text{stroke}-z\right).
+\end{equation}
+由数据可得 $r_{\min}=2.413$ mm（$\theta=\pi$，下止点）、$r_{\max}=7.239$ mm
+（$\theta=0$，上止点），行程 4.826 mm；柱塞面积 $A_{\text{pl}}=19.635$ mm$^2$，
+几何排量 $94.76$ mm$^3$/转。$\theta\in(\pi,2\pi)$ 时柱塞上行压油，
+$\theta\in(0,\pi)$ 时下行吸油。
+
+\subsection{柱塞腔模型与一处关键简化}
+
+柱塞腔压力方程为
+\begin{equation}
+  \frac{\mathrm{d}p_c}{\mathrm{d}t}=\frac{E(p_c)}{V_c}\left(-\frac{\mathrm{d}V_c}{\mathrm{d}t}-Q\right),
+  \label{eq:chamber}
+\end{equation}
+其中 $Q$ 为经单向阀进入油管的流量。
+
+压油时柱塞排量 $Q_{\text{pl}}=A_{\text{pl}}|\dot z|$。若单向阀存在压降 $\Delta p$，
+由式 \eqref{eq:orifice} 反解得
+\begin{equation}
+  \Delta p=\frac{\rho}{2}\left(\frac{Q_{\text{pl}}}{C A_x}\right)^2
+  \approx 0.5\ \text{kPa},
+\end{equation}
+相对 100 MPa 完全可以忽略。因此开阀期间可直接取 $p_c=p_{\text{pipe}}$、
+$Q=Q_{\text{pl}}$，用\textbf{代数连接}代替刚性耦合——这既避免了求根，也避免了
+刚性方程所要求的极小步长。
+
+据此的阶段划分为：
+
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+柱塞上行且 $p_c<p_{\text{pipe}}$ & 压缩，阀关闭，$Q=0$ \\
+柱塞上行且 $p_c\ge p_{\text{pipe}}$ & 供油，阀开启，$Q=Q_{\text{pl}}$，$p_c$ 钳在管压 \\
+柱塞下行 & 吸油，$p_c=0.5$ MPa，$Q=0$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{有效排量小于几何排量}
+
+柱塞腔必须先由 0.5 MPa 压到管压才能顶开单向阀，这段"压缩行程"消耗了一部分容积：
+\begin{equation}
+  V_s=\underbrace{A_{\text{pl}}\cdot\text{stroke}}_{\text{几何排量}}
+  -\underbrace{V_{c,0}\left(1-\frac{\rho(0.5)}{\rho(p)}\right)}_{\text{压缩消耗}}.
+  \label{eq:vs}
+\end{equation}
+在 $p=100$ MPa 时压缩消耗为 $114.76\times(1-804.29/850)=6.14$ mm$^3$，故
+\begin{equation}
+  \boxed{\;V_s\approx88.6\ \text{mm}^3/\text{转}\;}
+\end{equation}
+
+\textbf{这 6.5\% 的差额不可忽略}，而且压力越高消耗越大——这正是"维持高压需要
+更高转速"的物理来源。若按几何排量反算转速，会低估约 6.5\%。
+
+\subsection{角速度}
+
+平衡条件是每 100 ms 内泵送体积等于喷出的 44 mm$^3$：
+\begin{equation}
+  f\,T_{\text{cycle}}\,V_s=44\ \text{mm}^3.
+\end{equation}
+
+\begin{table}[H]
+\centering
+\caption{两种独立方法得到的角速度}
+\begin{tabular}{lccc}
+\toprule
+方法 & $V_s$ (mm$^3$) & 转频 (转/s) & $\omega$ (rad/s) \\
+\midrule
+数值实测（三个转速取中位） & 88.90 & 4.949 & 31.10 \\
+容积法解析（式 \eqref{eq:vs}） & 88.62 & 4.965 & 31.20 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+两者相差 0.32\%，取
+\begin{equation}
+  \boxed{\;\omega^*\approx31.1\ \text{rad/s}\approx297\ \text{rpm}\;}
+\end{equation}
+即约每 2.02 个喷油周期完成一次压油。
+
+\subsection{一个必须说明的性质：平衡松弛时间约 58 秒}
+
+供油量对压力敏感（$\mathrm{d}V_s/\mathrm{d}p\approx-0.06$ mm$^3$/MPa），因此
+\begin{equation}
+  \frac{\mathrm{d}p}{\mathrm{d}t}\approx-k\,(p-p_{\text{eq}}),\qquad \frac{1}{k}\approx58\ \text{s}.
+\end{equation}
+这意味着\textbf{任何几秒钟的仿真都看不到真正的平衡}。在 $\omega^*$ 下推进 8 s，
+压力从 100 MPa 缓慢升至 103.7 MPa，净流量 $+7.0$ mg/s——这不是求解失败，而是
+正在向约 105 MPa 的平衡点松弛。
+
+由此得到一个方法上的教训：若用"某段窗口内平均压力等于 100 MPa"去对 $\omega$
+求根，会得到均值 100、末态却已漂到 102 MPa 的\textbf{假解}。正确做法是在
+$p=100$ MPa 处测单次有效排量，再由体积平衡反算转速。
+
+\subsection{结果}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{fig_q2_trace.png}
+\caption{凸轮泵工况下的油管压力与柱塞腔压力}
+\label{fig:q2}
+\end{figure}
+
+在 $\omega^*=31.1$ rad/s 下，8 s 内的压力为 98.04--103.65 MPa，脉动 5.6 MPa，
+比问题一的 2.42 MPa 大一倍多。原因是供油从"每周期一次短脉冲"变成"每两周期
+一次长压油行程"，供油节奏更粗。

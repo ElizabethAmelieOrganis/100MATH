@@ -1,0 +1,97 @@
+\section{问题三：双喷油嘴与减压阀}
+
+\subsection{需求翻倍，泵速翻倍}
+
+两个喷嘴各 44 mm$^3$/100 ms，需求变为 880 mm$^3$/s（问题二的两倍）。
+按式 \eqref{eq:vs} 的体积平衡，所需转速也翻倍：
+\begin{equation}
+  \omega\approx61.6\ \text{rad/s}\approx589\ \text{rpm}.
+\end{equation}
+
+\subsection{喷油策略：错开半个周期}
+
+两个喷嘴"规律相同"并不要求"同时喷"，相位是可以主动设计的自由度。
+表 \ref{tab:phase} 给出两种相位的对比（泵速均取匹配值 61.64 rad/s，不加减压阀）。
+
+\begin{table}[H]
+\centering
+\caption{喷油相位对压力脉动的影响}
+\label{tab:phase}
+\begin{tabular}{lcccc}
+\toprule
+方案 & 喷油相位 & 平均压力 (MPa) & 峰谷 (MPa) & 脉动 (MPa) \\
+\midrule
+A & 同时喷 & 98.86 & 94.97 -- 102.67 & 7.7 \\
+B & 错开 50 ms & 99.99 & 97.27 -- 102.58 & \textbf{5.3} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{错开半个周期把脉动从 7.7 降到 5.3 MPa（$-31\%$）}，平均值也更靠近 100 MPa。
+原因很直接：同时喷时两个 44 mm$^3$ 的凹陷叠加成一记 88 mm$^3$ 的重击；错开后
+需求在时间上摊平，与泵的连续供给匹配得更好。这就是"喷油策略应如何调整"的答案。
+
+\subsection{减压阀：一个 719 倍过强的执行器}
+
+1.4 mm 孔、100 MPa 压差下的全开泄流能力为
+\begin{equation}
+  Q_v=C A_v\sqrt{\frac{2\Delta p}{\rho}}\approx633\ \text{mm}^3/\text{ms},
+\end{equation}
+而平均需求仅 0.88 mm$^3$/ms，\textbf{阀的能力是需求的约 719 倍}。
+
+这个悬殊是本问的关键设计事实：减压阀是一个极高增益的执行器。它不能作开关使用，
+否则会以 kHz 量级抖动；它必须以极小开度连续工作：
+\begin{equation}
+  u=\frac{0.10\times880}{633\times10^3}\approx1.4\times10^{-4}
+  \quad\Longleftrightarrow\quad \text{占空比 }0.014\%,
+\end{equation}
+折合每个 100 ms 周期只需开启约 14 $\mu$s。
+
+\subsection{减压阀的作用：吸收泵速误差}
+
+既然泵速匹配时压力已稳在 100 MPa，阀究竟解决什么问题？表 \ref{tab:valve} 给出对照。
+
+\begin{table}[H]
+\centering
+\caption{减压阀对泵速误差的补偿能力}
+\label{tab:valve}
+\begin{tabular}{lcccc}
+\toprule
+方案 & 泵速余量 & 减压阀开度 & 平均压力 (MPa) & 峰谷 (MPa) \\
+\midrule
+B & 0\% & 无 & 99.99 & 97.27 -- 102.58 \\
+C & $+10\%$ & 无 & \textbf{117.05} & 103.42 -- 130.64 \\
+D & $+10\%$ & $1.4\times10^{-4}$ & \textbf{99.98} & 97.27 -- 102.57 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+泵快 10\% 而不加阀，压力被推到 117 MPa、峰值 130 MPa，完全失控；加上阀、只开
+0.014\%，压力立刻回到 100 MPa。因此\textbf{减压阀真正的价值不是"降压"，而是把
+"转速必须精确等于需求"这一苛刻条件，放宽为"留 10\% 余量也能稳"}。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{fig_q3_compare.png}
+\caption{三种方案的压力轨迹对比}
+\label{fig:q3}
+\end{figure}
+
+\subsection{控制方案}
+
+综合以上，给出如下方案：
+
+\begin{enumerate}
+  \item \textbf{喷油}：两喷嘴相位错开 50 ms（半个喷油周期）。
+  \item \textbf{供油}：泵速取匹配值的 1.1 倍左右，即约 67.8 rad/s（648 rpm），
+        留出 10\% 余量以覆盖转速波动与磨损。
+  \item \textbf{减压阀}：以油管压力为反馈的比例（或比例-积分）控制，
+        \begin{equation}
+          u=\operatorname{clip}\left(K_p(p-p_{\text{set}})
+          +K_i\!\int(p-p_{\text{set}})\,\mathrm{d}t,\ 0,\ 1\right).
+        \end{equation}
+        由于阀的增益极高，$K_p$ 必须很小；稳态开度约 $1.4\times10^{-4}$。
+\end{enumerate}
+
+该方案下压力为 100.0 MPa、脉动 5.3 MPa，与"无阀但转速精确匹配"的方案基本相同，
+但对泵速误差的容忍度从"必须精确"放宽到"$\pm10\%$ 无碍"。

@@ -14,3 +14,9 @@ __pycache__/
 *.toc
 *.fls
 *.fdb_latexmk
+*.bbl
+*.blg
+*.xdv
+*.nav
+*.snm
+*.vrb

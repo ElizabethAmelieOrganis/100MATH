@@ -1,0 +1,145 @@
+\section{问题一：供油时长与升压调整}
+
+\subsection{稳定在 100 MPa 的开启时长}
+
+\subsubsection{求解方法}
+
+以"一个周期后压力回到初值"为周期性条件。设单向阀每周期开启 $\tau$，
+周期末压力为 $p_{\text{end}}(p_0,\tau)$，则要求
+\begin{equation}
+  f(\tau)=p_{\text{end}}(100\ \text{MPa},\tau)-100\ \text{MPa}=0.
+\end{equation}
+$f$ 关于 $\tau$ 单调递减（供油越多压力越高），用二分法求解。
+相位假设：单向阀与喷油器都在周期起点动作。题面未规定二者相位关系，
+这一假设只影响周期内压力的\textbf{形状}，对所需的 $\tau$ 影响很小。
+
+\subsubsection{结果}
+
+\begin{table}[H]
+\centering
+\caption{问题一（1）的求解结果}
+\label{tab:q1a}
+\begin{tabular}{lc}
+\toprule
+量 & 值 \\
+\midrule
+单向阀开启时长 $\tau^*$ & 0.089367 ms（89.37 $\mu$s） \\
+开阀占空比 & 0.0894\% \\
+周期内压力 & 100.00 $\to$ 102.42 $\to$ 100.00 MPa \\
+压力锯齿幅度 & 2.4221 MPa \\
+时间平均压力 & 100.0282 MPa \\
+每周期进出油量 & 37.4208 / 37.4208 mg \\
+质量守恒残差 & $5.9\times10^{-10}$（相对） \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{fig_q1a_0d.png}
+\caption{问题一（1）单个喷油周期的压力轨迹（0D）}
+\label{fig:q1a}
+\end{figure}
+
+数值解与解析估计相互印证。忽略开阀期间压力抬升，一阶估计为
+$\tau\approx44\ \text{mm}^3/491.6\ \text{mm}^3\text{/ms}=0.0906$ ms，
+与数值解相差 $-1.36\%$；锯齿幅度的一阶估计 $2.433$ MPa 与实算 $2.4221$ MPa
+相差 $-0.45\%$。偏差方向可解释：开阀期间压力上升使孔口压差从 60 MPa 降至
+约 57.6 MPa，实际供油能力略低，故需要多开一点。
+
+步长取 4/2/1 $\mu$s 时 $\tau^*$ 到六位小数完全相同，步长无关性成立。
+
+值得注意的是：\textbf{$\tau^*=0.089$ ms 比压力波单程穿越时间 0.313 ms 还短 3.5 倍}。
+这正是表 \ref{tab:criterion} 中该过程 $\Pi_{ac}=3.5>1$ 的含义——0D 在此处只能给出周期均值，
+看不到由此激发的声学振荡，这构成了第 \ref{sec:validation} 节的动机。
+
+\subsection{升压到 150 MPa 的调整策略}
+
+\subsubsection{目标曲线与方法}
+
+题目只要求"经过约 $T$ 秒的调整过程"，未规定形状。本文取最简单的\textbf{线性爬升}：
+\begin{equation}
+  p^*(t)=
+  \begin{cases}
+    100+50\,t/T, & t<T,\\
+    150, & t\ge T,
+  \end{cases}
+  \qquad T\in\{2,5,10\}\ \text{s}.
+\end{equation}
+
+方法为\textbf{逐周期单变量求根}：第 $k$ 个周期开始时压力为 $p_k$，取该周期末的
+目标 $p^*((k+1)\Delta t)$，解出使一周期后压力恰好等于该目标的 $\tau_k$。
+求根用牛顿迭代（解析估计给初值、解析斜率给方向），每周期 2--3 次模型积分即收敛。
+
+\subsubsection{结果}
+
+\begin{table}[H]
+\centering
+\caption{三种调整时长的方案摘要}
+\label{tab:q1b}
+\begin{tabular}{lcccc}
+\toprule
+调整时间 $T$ & 初始 $\tau$ (ms) & 到达时 $\tau$ (ms) & 稳定后 $\tau$ (ms) & 末态压力 (MPa) \\
+\midrule
+2 s  & 0.1828 & 0.4125 & 0.2399 & 150.0004 \\
+5 s  & 0.1266 & 0.3113 & 0.2399 & 150.0008 \\
+10 s & 0.1080 & 0.2760 & 0.2399 & 149.9993 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{fig_q1b_schedule.png}
+\caption{三种调整时长的 $\tau(t)$ 与压力轨迹}
+\label{fig:q1b}
+\end{figure}
+
+\subsubsection{爬升末端 $\tau$ 的抬高及其解析解释}
+
+图 \ref{fig:q1b} 显示 $\tau$ 在到达目标时出现一级台阶：10 s 方案从 0.2760 ms
+落回 0.2399 ms。这容易被误认为数值异常，其实可由质量平衡完全解释。
+
+每周期所需供油质量由两部分组成：
+\begin{equation}
+  m_{\text{in}}=\underbrace{\rho V_{\text{inj}}}_{\text{补偿喷油}}
+  +\underbrace{V\frac{\rho}{E}\Delta p_{\text{cycle}}}_{\text{升压}},
+\end{equation}
+于是
+\begin{equation}
+  \tau=\underbrace{\frac{\rho V_{\text{inj}}}{\rho_{\text{in}}Q}}_{\text{平衡项}}
+  +\underbrace{\frac{V\rho\,\Delta p_{\text{cycle}}}{E\rho_{\text{in}}Q}}_{\text{升压项}}.
+  \label{eq:tau-split}
+\end{equation}
+以 10 s 方案为例，$\Delta p_{\text{cycle}}=0.5$ MPa，在 150 MPa 附近升压项所需质量为
+\begin{equation}
+  V\frac{\rho}{E}\Delta p=3.93\times10^{-5}\times0.163=6.4\ \text{mg},
+\end{equation}
+而一周期喷油量为 $44\ \text{mm}^3\times867.9=38.2$ mg，\textbf{升压项占平衡项的 17\%}，
+故 $\tau$ 需多开约 15\%。到达目标后 $\Delta p_{\text{cycle}}$ 归零，该项立即消失。
+这个台阶是开环控制律的真实特征。
+
+同一公式也解释了 2 s 方案起步即需 0.1828 ms（约为一倍于 100 MPa 平衡值 0.0894 ms）：
+$T=2$ s 时 $\Delta p_{\text{cycle}}=2.5$ MPa，升压项与平衡项同量级。
+
+\subsubsection{物理背景：供油余量是主导因素}
+
+\begin{table}[H]
+\centering
+\caption{两个工作点的供油条件}
+\label{tab:margin}
+\begin{tabular}{lcc}
+\toprule
+ & 100 MPa & 150 MPa \\
+\midrule
+供油压差 & 60 MPa & 10 MPa \\
+孔口供油能力 & 485.6 mm$^3$/ms & 198.3 mm$^3$/ms（41\%）\\
+维持所需 $\tau$ & 0.0894 ms & 0.2399 ms（2.7 倍）\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+压力越高，离供油压力 160 MPa 越近，孔口能压进去的流量按 $\sqrt{\Delta p}$ 衰减。
+到 150 MPa 时余量只剩 10 MPa，开阀时长必须涨到近 2.7 倍。
+解析估计给 $\tau_{150}=44/198.3=0.2219$ ms，比数值解低 8\%，原因是开阀期间
+压力本身抬升约 3 MPa，使脉冲后半段的有效压差进一步变小。

@@ -1,0 +1,108 @@
+\section{特征线校核：0D 的盲区有多大}
+\label{sec:validation}
+
+表 \ref{tab:criterion} 指出，问题一控制量所依赖的开阀脉冲其 $\Pi_{ac}=3.5$，已越出 0D 的适用范围。
+本节用一维特征线法（MOC）量化这一越界带来的误差。
+
+\subsection{一维方程与特征线格式}
+
+略去对流项的标准水锤方程\cite{wylie1993}为
+\begin{align}
+  \frac{\partial p}{\partial t}+\frac{\rho a^2}{A}\frac{\partial Q}{\partial x}&=0,\\
+  \frac{\partial Q}{\partial t}+\frac{A}{\rho}\frac{\partial p}{\partial x}
+  +\frac{\rho f}{2DA}Q|Q|&=0.
+\end{align}
+沿特征线 $\mathrm{d}x/\mathrm{d}t=\pm a$ 化为相容关系
+\begin{align}
+  C^+:&\quad p+BQ=p_A+BQ_A-R\,Q_A|Q_A|,\\
+  C^-:&\quad p-BQ=p_B-BQ_B+R\,Q_B|Q_B|,
+\end{align}
+其中 $B=\rho a/A\approx1.73\times10^{10}$ Pa/(m$^3$/s) 为特征阻抗，
+$R=\rho f\Delta x/(2DA^2)$。
+
+两端边界与 0D 模型完全一致，差异只来自波在管内的传播：
+\begin{itemize}
+  \item 入口 $x=0$：单向阀 + 孔口方程 $Q=C A_x\sqrt{2(p_A-p)/\rho}$，
+        与 $C^-$ 联立后用一个不动点迭代求解（压缩映射，收敛比约 0.07）；
+  \item 出口 $x=L$：喷油流量按式 \eqref{eq:injection} 给定。
+\end{itemize}
+
+\subsection{网格收敛性与参数}
+
+Courant 条件要求 $\Delta t=\Delta x/a$。入口压力峰值随节点数的变化为：
+
+\begin{table}[H]
+\centering
+\caption{网格收敛性（入口压力峰值）}
+\label{tab:grid}
+\begin{tabular}{lcccc}
+\toprule
+节点数 $N$ & 30 & 60 & 120 & 240 \\
+\midrule
+峰值 (MPa) & 115.123 & 115.122 & 115.123 & 115.123 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+差异小于 0.01\%，$N=30$ 即已收敛；本文取 $N=120$（$\Delta t=2.61\ \mu$s）。
+
+波速取 100 MPa 处的常数（$a=1598$ m/s），密度取 850 kg/m$^3$。变波速会破坏
+固定网格上的 Courant 条件，这是本模型的已知误差来源：$E$ 在 100--150 MPa 间
+变化使 $a$ 变动约 10\%。
+
+\subsection{结果对照}
+
+\begin{table}[H]
+\centering
+\caption{0D 与 1D 的压力统计（用 0D 求得的 $\tau^*$）}
+\label{tab:compare}
+\begin{tabular}{lcccc}
+\toprule
+位置 & 最低 (MPa) & 最高 (MPa) & 幅值 (MPa) & 时均 (MPa) \\
+\midrule
+0D（全管均匀） & 100.00 & 102.42 & 2.42 & 100.03 \\
+1D 空间平均 & 99.86 & 102.27 & \textbf{2.41} & 99.91 \\
+1D 入口 $x=0$ & 97.25 & 115.12 & \textbf{17.87} & 99.90 \\
+1D 出口 $x=L$ & 97.26 & 115.49 & \textbf{18.23} & 99.91 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{fig_q1a_0d_vs_1d.png}
+\caption{0D 与 1D 对照：空间平均几乎重合，局部摆动相差 7.5 倍}
+\label{fig:compare}
+\end{figure}
+
+\subsection{四点结论}
+
+\textbf{（1）空间平均几乎完全一致。} 1D 的空间平均幅值 2.41 MPa，0D 为 2.42 MPa，
+差 0.5\%。这不是巧合：两者都由体积平衡决定（44 mm$^3$ 塞进 $3.927\times10^4$ mm$^3$），
+而守恒关系与波动力学无关。\textbf{0D 在"周期均值"这一层面上是正确的。}
+
+\textbf{（2）但局部压力摆动大 7.5 倍。} 入口 17.9 MPa、出口 18.2 MPa，是 0D 幅值的
+7.5 倍。0D 把整根管子压缩成一个点，恰好把这个摆动平均掉了。
+
+\textbf{（3）18 MPa 不是数值噪声。} 独立估算：Joukowsky 尺度
+$\rho a\Delta v=850\times1598\times6.18=8.40$ MPa；波在封闭端反射后幅值加倍，
+约 16.8 MPa。与 1D 实测的 18.2 MPa 同量级且略大（因为开阀期间入口本身也在升压）。
+三条独立途径——1D 实测、Joukowsky 估计、体积平衡——给出自洽的量级。
+
+\textbf{（4）振荡几乎不衰减，且不是整周期。} 封闭-封闭管的一阶频率 $a/2L=1598$ Hz，
+周期 0.626 ms。管内 $Re\approx660$、沿程阻力仅 $10^{-4}$ MPa 量级，粘性阻尼
+不足以耗散该振荡。同时它与 100 ms 喷油周期之比为 \textbf{159.8，不是整数}，
+因此压力场并非严格以 100 ms 为周期，逐周期的平均值会缓慢游走。
+
+\subsection{对"稳定"一词的限定}
+
+题目要求"压力尽可能稳定在 100 MPa 左右"。按本节结果：
+
+\begin{itemize}
+  \item \textbf{平均意义}上稳定：一个周期内空间平均压力只在 99.9--102.3 MPa 之间变化；
+  \item \textbf{局部意义}上不稳定：管内存在 $\pm9$ MPa 量级、约 1.6 kHz 的持续振荡，
+        幅值接近目标值的 9\%。
+\end{itemize}
+
+这一区分只能靠 1D 得到，0D 在结构上做不到。它也是本文最重要的方法论结论：
+\textbf{模型的价值不仅在于给出数值，更在于明确该数值在何种意义上可信。}

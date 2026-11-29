@@ -1,0 +1,169 @@
+\section{模型假设与符号}
+
+\subsection{基本假设}
+
+\begin{enumerate}
+  \item 燃油为可压缩液体，其压缩性由体积弹性模量 $E$ 描述，满足
+        $\mathrm{d}\rho/\rho = \mathrm{d}p/E$；$E$ 只随压力变化（附件 3），
+        不考虑温度效应。
+  \item 油管为刚性圆管，容积 $V$ 恒定；除入口小孔与喷孔外无泄漏。
+  \item 入口小孔与喷孔均为薄壁孔口，流量由式 \eqref{eq:orifice} 给出，
+        流量系数为常数。
+  \item 喷油器的喷油速率按题给曲线（图 2），不随管内压力变化。
+  \item 单向阀的启闭由两侧压差决定，且不计阀芯质量与弹簧动态。
+  \item 柱塞与凸轮之间为径向从动件接触，柱塞升程等于该角度下的凸轮极径减去
+        最小极径。
+\end{enumerate}
+
+\subsection{符号}
+
+\begin{table}[H]
+\centering
+\caption{主要符号}
+\begin{tabular}{lll}
+\toprule
+符号 & 含义 & 取值 / 来源 \\
+\midrule
+$L$ & 油管内腔长度 & 500 mm \\
+$D$ & 油管内直径 & 10 mm \\
+$V$ & 油管内容积 & $3.927\times10^{4}$ mm$^3$ \\
+$A$ & 油管截面积 & 78.54 mm$^2$ \\
+$A_x$ & 入口小孔面积 & 1.5394 mm$^2$ \\
+$C$ & 孔口流量系数 & 0.85 \\
+$E(p)$ & 体积弹性模量 & 附件 3，0--200 MPa \\
+$\rho$ & 燃油密度 & 850 kg/m$^3$ @100 MPa \\
+$a$ & 声速 $\sqrt{E/\rho}$ & 1598 m/s @100 MPa \\
+$p_A$ & 入口供油压力 & 160 MPa（问题一） \\
+$Q_{\text{in}},Q_{\text{out}}$ & 进、出油管的体积流量 & --- \\
+$\tau$ & 单向阀每次开启时长 & 待求 \\
+$\omega$ & 凸轮角速度 & 待求 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{集中参数模型与适用性判据}
+
+\subsection{压力演化方程}
+
+取油管内腔为固定控制体\cite{chaudhry2014}，质量守恒给出
+\begin{equation}
+  \frac{\mathrm{d}(\rho V)}{\mathrm{d}t}=\rho_{\text{in}}Q_{\text{in}}-\rho_{\text{out}}Q_{\text{out}}.
+\end{equation}
+代入 $\mathrm{d}\rho/\rho=\mathrm{d}p/E$ 得\textbf{严格形式}
+\begin{equation}
+  \boxed{\;\frac{\mathrm{d}p}{\mathrm{d}t}
+  =\frac{E(p)}{\rho\,V}\left(\rho_{\text{in}}Q_{\text{in}}-\rho_{\text{out}}Q_{\text{out}}\right)\;}
+  \label{eq:pressure}
+\end{equation}
+若近似 $\rho_{\text{in}}\approx\rho_{\text{out}}\approx\rho$（压差 60 MPa 时密度差
+不足 8\%），式 \eqref{eq:pressure} 退化为
+\begin{equation}
+  \frac{\mathrm{d}p}{\mathrm{d}t}=\frac{E(p)}{V}\left(Q_{\text{in}}-Q_{\text{out}}\right).
+  \label{eq:pressure-simple}
+\end{equation}
+
+需要强调：式 \eqref{eq:pressure-simple} 中的系数是 $E/V$ 而\textbf{不是} $E/(\rho V)$。
+后者的形式只成立于 $Q$ 取\textbf{质量流量}时；本题给出的是体积流量，若混用会
+相差约 850 倍。
+
+\subsection{孔口流量与一处容易忽略的单位陷阱}
+
+式 \eqref{eq:orifice} 在 SI 单位下自洽。但题面给出的单位是：$A$ 用 mm$^2$、
+$\Delta p$ 用 MPa、$\rho$ 用 mg/mm$^3$、$Q$ 用 mm$^3$/ms。若直接按这些单位代入，
+得到的数值并不是 mm$^3$/ms。
+
+以 $\Delta p=60$ MPa、$d=1.4$ mm、$\rho=0.850$ mg/mm$^3$ 验算：
+
+\begin{table}[H]
+\centering
+\caption{孔口流量的两种算法}
+\begin{tabular}{lc}
+\toprule
+算法 & $Q$ \\
+\midrule
+按题给单位直接代入 & 15.55 \\
+统一换算到 SI 后再算 & 491.64 mm$^3$/ms \\
+\midrule
+比值 & $\sqrt{1000}=31.6228$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+原因是 $1\ \text{MPa}=10^6\ \text{Pa}$ 而 $1\ \text{mg/mm}^3=10^3\ \text{kg/m}^3$，
+比值 $10^3$ 开方即该因子；同时 mm$^2\to$m$^2$ 与 mm$^3$/ms$\to$m$^3$/s 的换算
+恰好互消，因此这个错误无法靠"看一眼数量级"发现。物理上可交叉验证：491.64 mm$^3$/ms
+通过 1.4 mm 孔对应流速 319 m/s，与 $\sqrt{2\Delta p/\rho}\cdot C$ 一致；
+而 15.55 对应 9.8 m/s，显然不合理。
+
+本文的实现约定：\textbf{内部一律 SI}，只在读入数据与输出时换算，并在代码中用
+断言锁死（\texttt{solver0d.py} 的 \texttt{check\_units()}）。
+
+\subsection{喷油规律}
+
+按图 2 数字化为梯形（峰值 20 mm$^3$/ms）：
+\begin{equation}
+  q_{\text{inj}}(t)=
+  \begin{cases}
+    100\,t, & 0\le t<0.2\ \text{ms},\\
+    20, & 0.2\le t<2.2\ \text{ms},\\
+    100\,(2.4-t), & 2.2\le t\le2.4\ \text{ms},\\
+    0, & \text{其他}.
+  \end{cases}
+  \label{eq:injection}
+\end{equation}
+单次喷油量 $=20\times(2.4-0.2)=44$ mm$^3$，十次每秒即平均需补入 0.44 mm$^3$/ms。
+
+\subsection{适用性判据}
+
+集中参数模型的核心假设只有一句：\textbf{控制体内压力瞬时均匀}。它是否成立，
+取决于压力在管内建立平衡所需的时间与外部扰动时间尺度之比：
+\begin{itemize}
+  \item 内部平衡：压力波以声速 $a$ 传播，穿越管长需 $L/a$；
+  \item 外部强迫：供油、喷油等事件的时间尺度 $\tau$。
+\end{itemize}
+于是定义无量纲判据
+\begin{equation}
+  \Pi_{ac}=\frac{L/a}{\tau}.
+  \label{eq:criterion}
+\end{equation}
+$\Pi_{ac}<0.1$ 视为合格；$0.1\sim1$ 为过渡区；$>1$ 时 0D 在物理上不成立。
+频域等价写法是 $L/\lambda\ll1$（$\lambda=a/f$）。
+
+本工况的声学参数由附件 3 插值得 $E(100\ \text{MPa})=2171$ MPa，故
+$a=1598$ m/s，$L/a=0.313$ ms，往返 $2L/a=0.626$ ms。
+
+\begin{table}[H]
+\centering
+\caption{分尺度的适用性（$L/a=0.313$ ms）}
+\label{tab:criterion}
+\begin{tabular}{lccc}
+\toprule
+过程 & $\tau$ & $\Pi_{ac}$ & 判断 \\
+\midrule
+升压调整（2/5/10 s） & 2000--10000 ms & $\sim10^{-4}$ & 合格 \\
+喷油周期 & 100 ms & $3.1\times10^{-3}$ & 合格 \\
+单次喷油持续 & 2.4 ms & $0.130$ & 过渡 \\
+针阀升程斜坡 & 0.2 ms & $1.56$ & 失效 \\
+单向阀开启脉冲 & 0.089 ms & $3.50$ & 失效 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+表 \ref{tab:criterion} 是本文方法论的支点：\textbf{同一道题内，模型的适用性跨越了三个数量级}。
+因此本文不采用单一模型，而是分层处理：
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+ & 0D 集中参数 & 1D 特征线法 \\
+\midrule
+用途 & 求控制量（$\tau$、$\omega$、控制律） & 校核压力脉动 \\
+有效范围 & 周期平均、慢调压 & 单次事件、声学振荡 \\
+本文地位 & 主模型 & 验证与修正 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+此外，管壁弹性会使实际声速低于 $\sqrt{E/\rho}$：
+$a_{\text{eff}}=\sqrt{E/\rho}\big/\sqrt{1+ED/(E_w e)}$。取钢 $E_w=200$ GPa、
+壁厚 1 mm，修正因子约 0.95。题目未给壁厚，故本文使用的 $a$ 是偏乐观的上界，
+真实情况下 0D 的适用范围比表 3 更窄。

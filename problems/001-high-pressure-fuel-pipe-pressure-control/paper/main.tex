@@ -1,0 +1,66 @@
+% !TeX program = xelatex
+% 100MATH 第 001 题 · 技术报告
+% 编译： xelatex main.tex && bibtex main && xelatex main.tex && xelatex main.tex
+\documentclass[11pt,a4paper]{ctexart}
+
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{caption}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{../results/}}
+\captionsetup{font=small,labelfont=bf}
+
+\title{\bfseries 高压油管的压力控制\\[4pt]
+\large 集中参数模型、特征线校核与供油控制策略}
+\author{100MATH 计划 \quad 第 001 题}
+\date{2026 年 11 月}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+高压油管的压力控制需要在毫秒级的供油与喷油事件之间维持近乎恒定的压力。
+本文以 2019 年全国大学生数学建模竞赛 A 题为对象，建立了一个\textbf{分层}的模型体系：
+以零维（集中参数）模型求控制量，以特征线法（MOC）校核波动，并用适用性判据
+明确二者的分工边界。
+
+核心结论有四。其一，集中参数假设的成立条件是声学穿越时间远小于强迫时间，
+本文据此定义 $\Pi_{ac}=(L/a)/\tau$；实测本工况 $L/a=0.313 ms$，
+喷油周期、升压过程的 $\Pi_{ac}$ 分别为 $3.1\times10^{-3}$ 与 $10^{-4}$，
+而开阀脉冲突降到 $3.5$——\textbf{模型的适用性在同一道题内跨越了三个数量级}。
+
+其二，问题一求得单向阀开启时长 $\tau^*=0.0894 ms$，压力锯齿 2.42 MPa；
+升压到 150 MPa 的调整策略表明 $\tau$ 在爬升末端会抬高约 15\%，其成因可由
+质量平衡解析解释，而非数值异常。
+
+其三，问题二的有效排量仅 88.9 mm$^3$/转（几何排量 94.76 mm$^3$），
+差额是压缩行程消耗；据此得 $\omega^*=31.1 rad/s\approx297 rpm$。
+
+其四，特征线校核给出了 0D 模型的定量盲区：\textbf{空间平均压力与 0D 一致（差 0.5\%），
+但入口与出口的局部摆动达 18 MPa，为 0D 的 7.5 倍}，且以 1598 Hz
+近乎无衰减地持续振荡。这意味着"稳定在 100 MPa 左右"只能理解为周期平均意义下的稳定。
+
+\vspace{1em}
+\noindent\textbf{关键词：}高压油管；集中参数；特征线法；液击；压力控制；适用性判据
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+\input{sections/01_problem}
+\input{sections/02_model}
+\input{sections/03_question1}
+\input{sections/04_question2}
+\input{sections/05_question3}
+\input{sections/06_validation}
+\input{sections/07_conclusion}
+
+\bibliographystyle{plain}
+\bibliography{refs}
+
+\end{document}
