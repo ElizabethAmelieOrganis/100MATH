@@ -35,3 +35,10 @@ jobs:
             echo "::error::校验器没能抓到 fixtures 里故意写坏的样例"
             exit 1
           fi
+
+      - name: 确认 README 与 meta.yml 同步
+        run: |
+          if ! python tools/build_readme.py --check; then
+            echo "::error::README.md 与 meta.yml 不一致, 请本地运行 tools/build_readme.py 并提交"
+            exit 1
+          fi

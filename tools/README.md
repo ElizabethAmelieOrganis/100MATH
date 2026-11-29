@@ -69,6 +69,22 @@ python tools/new_problem.py 7 pin-fin-natural-convection `
 python -c "import sys; sys.path.insert(0,'tools'); import validate_meta as v; print(v.DOMAIN_KEYS); print(v.METHOD_KEYS)"
 ```
 
+## 生成本仓库首页 README
+
+仓库根目录的 `README.md` 是**生成出来的**, 不要手工编辑:
+
+```powershell
+python tools/build_readme.py            # 重新生成
+python tools/build_readme.py --check    # 只检查是否最新 (CI 用), 过期返回 1
+```
+
+脚本读取所有 `problems/*/meta.yml`, 生成进度统计与题目总表。手写内容放在
+`templates/readme_head.md` 与 `templates/readme_foot.md`, 脚本负责拼装, 因此
+总表永远不会与实际题目脱节。
+
+`--check` 会先归一化 BOM 与换行符再比较, 所以 Windows 上的 CRLF 不会造成误报;
+但只要总表内容真的变了, 它就会失败。
+
 ## 字段
 
 | 字段 | 必填 | 类型 | 说明 |
