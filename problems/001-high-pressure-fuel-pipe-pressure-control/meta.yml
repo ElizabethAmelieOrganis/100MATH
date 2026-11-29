@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=../../tools/meta.schema.json
+﻿# yaml-language-server: $schema=../../tools/meta.schema.json
 id: 1
 slug: high-pressure-fuel-pipe-pressure-control
 title: 高压油管的压力控制
@@ -7,7 +7,7 @@ methods: [lumped-parameter, ode, optimization]
 difficulty: 4
 status: in-progress
 created: 2026-11-28
-updated: 2026-11-28
+updated: 2026-11-29
 tags: [fuel-injection, common-rail, compressible-flow, pressure-control]
 software: [python]
 validation: [cross-method, conservation, limiting-case]
