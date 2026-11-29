@@ -116,21 +116,29 @@ def main() -> None:
           f"{u * s0.T_CYCLE * 1e6:.1f} µs，或保持 {u * 100:.3f}% 的微小开度")
     print(f"    泵多供的 {excess * 1e9:.0f} mm³/s 全部经此阀回流")
 
-    # 轨迹（方案 C）
-    trace = sp.simulate(omega_c, 1.0, dt=DT, trace=True, stats_from=0.5,
-                        record_stride=25, injectors=2,
-                        injector_phase=0.05, valve_fraction=u)
+    # 三方案轨迹（同一时间轴，供对比作图）
+    def trace_case(omega: float, phase: float, valve: float):
+        return sp.simulate(omega, 0.5, dt=DT, trace=True, stats_from=0.0,
+                           record_stride=50, injectors=2,
+                           injector_phase=phase, valve_fraction=valve)
+
+    ta = trace_case(omega0, 0.0, 0.0)
+    tb = trace_case(omega0, 0.05, 0.0)
+    td = trace_case(omega_c, 0.05, u)
+
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
-    out = RESULTS_DIR / "q3_pressure_trace.csv"
+    out = RESULTS_DIR / "q3_comparison.csv"
     with out.open("w", newline="", encoding="utf-8") as handle:
         writer = csv.writer(handle, lineterminator="\n")
-        writer.writerow(["t_s", "p_pipe_MPa", "p_chamber_MPa"])
-        for i in range(len(trace.p_pipe)):
-            writer.writerow([f"{trace.times[i]:.6f}",
-                             f"{trace.p_pipe[i] / 1e6:.4f}",
-                             f"{trace.p_chamber[i] / 1e6:.4f}"])
+        writer.writerow(["t_s", "pA_sync_MPa", "pB_stagger_MPa", "pD_valve_MPa"])
+        for i in range(min(len(ta.p_pipe), len(tb.p_pipe), len(td.p_pipe))):
+            writer.writerow([f"{ta.times[i]:.6f}",
+                             f"{ta.p_pipe[i] / 1e6:.4f}",
+                             f"{tb.p_pipe[i] / 1e6:.4f}",
+                             f"{td.p_pipe[i] / 1e6:.4f}"])
     print()
-    print(f"  轨迹已写入 {out.relative_to(RESULTS_DIR.parent)}（{len(trace.p_pipe)} 行）")
+    print(f"  三方案轨迹已写入 {out.relative_to(RESULTS_DIR.parent)}"
+          f"（{min(len(ta.p_pipe), len(tb.p_pipe), len(td.p_pipe))} 行，前 0.5 s）")
 
 
 if __name__ == "__main__":
