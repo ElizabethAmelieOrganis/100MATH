@@ -54,6 +54,9 @@ V_RESIDUAL = 20e-9                            # m³，上止点残余容积
 P_INTAKE = 0.5e6                              # Pa，低压燃油压力
 P_PIPE_INITIAL = 100e6                        # Pa
 
+# D 处单向减压阀的出口（圆形，直径 1.4 mm）
+A_VALVE = math.pi / 4.0 * 0.0014 ** 2
+
 
 # --------------------------------------------------------------------------
 # 凸轮轮廓
@@ -144,11 +147,14 @@ def simulate(
     start_angle: float = math.pi,
     stats_from: float = 0.0,
     record_stride: int = 1,
+    injectors: int = 1,
+    injector_phase: float = 0.0,
+    valve_fraction: float = 0.0,
 ) -> PumpResult:
     """推进 t_end 秒。θ 从 start_angle（默认下止点）开始。
 
-    `stats_from` 之后的压力参与 mean/min/max 统计；`record_stride` 控制轨迹
-    的抽样间隔（只为出图用，不影响计算）。
+    `injectors=2` 时第二个喷嘴的喷油曲线相对第一个延迟 `injector_phase` 秒；
+    `valve_fraction` 是 D 处减压阀的开度（0~1，按全开面积折算）。
     """
     result = PumpResult(omega=omega)
     p_pipe = p_start
@@ -196,10 +202,18 @@ def simulate(
             supply = 0.0
 
         # ---- 油管侧 ----
-        injected = s0.injection_flow(t % s0.T_CYCLE)
+        cycle_t = t % s0.T_CYCLE
+        injected = s0.injection_flow(cycle_t)
+        if injectors >= 2:
+            injected += s0.injection_flow((cycle_t - injector_phase) % s0.T_CYCLE)
+        if valve_fraction > 0.0 and p_pipe > P_INTAKE:
+            relief = (valve_fraction * s0.C_D * A_VALVE
+                      * math.sqrt(2.0 * (p_pipe - P_INTAKE) / rho_pipe))
+        else:
+            relief = 0.0
         mass_in += rho_pipe * supply * dt
-        mass_out += rho_pipe * injected * dt
-        p_pipe += e_pa / s0.V_PIPE * (supply - injected) * dt
+        mass_out += rho_pipe * (injected + relief) * dt
+        p_pipe += e_pa / s0.V_PIPE * (supply - injected - relief) * dt
 
         if t >= stats_from:
             total_p += p_pipe
